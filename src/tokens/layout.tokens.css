@@ -1,0 +1,97 @@
+/*
+ * Layout tokens — extracted from Figma ("02. Layout", node 19682:12251).
+ *
+ * Source: https://www.figma.com/design/Ma09rS3GL9ahAGRADSWDj3/?node-id=19561-25592
+ *
+ * These describe the page skeleton: how wide the viewport, banner and content
+ * container are, and the insets between them. Figma calls the group `layout/*`.
+ *
+ * Two namespaces, chosen by what each token *is* rather than by its Figma group:
+ *
+ *   --container-*  widths. Tailwind's container namespace, so a width token
+ *                  becomes `max-w-<name>` and cannot be mistaken for a padding.
+ *   --spacing-*    insets and gaps. The spacing namespace, so these become
+ *                  `p-*` / `px-*` / `gap-*` like every other spacing step.
+ *
+ * There is no `--layout-*` theme namespace in Tailwind v4 — keeping the Figma
+ * group name as a prefix would define variables that generate no utility at all,
+ * leaving the tokens unreachable from a `className`. The Figma name is recorded
+ * in the comment on each line instead, so the mapping stays auditable.
+ *
+ * Unlike the numeric `spacing/*` and `radius/*` steps, these names are
+ * role-based, which is the default rule in ./README.md — no exception needed.
+ *
+ * Values are Figma's unitless px, emitted as rem at a 16px root.
+ */
+
+@theme {
+  /* ---- widths (Figma layout/*) ---- */
+  --container-viewport: 120rem; /* layout/viewport  1920 — 전체 뷰포트 너비 */
+  --container-banner: 100rem; /* layout/banner    1600 — 배너 영역 최대 너비 */
+  --container-container: 90rem; /* layout/container 1440 — 콘텐츠 컨테이너 최대 너비 */
+  --container-filter-width: 15rem; /* layout/filter-width 240 — 필터 패널 너비 */
+
+  /* Not a `layout/*` variable in Figma: the banner copy column is authored at a
+     fixed 542 on MainContentTitle (node-id=19832-1348) and again on the
+     HeroBanner container frame that holds it (node-id=19832-1363).
+     get_variable_defs on both returns no size step for it while
+     get_design_context writes every neighbouring Button metric as a
+     `var(--spacing/...)` reference, so 542 is a measured frame value.
+     It is a cause, not a consequence: all three text layers and the Copy frame
+     inherit exactly 542 from the root, and the CTA hugs at 100 regardless.
+     Registered here rather than in ./spacing.tokens.css because it is a width,
+     and this file's two namespaces are split by what a token *is*: widths get
+     `--container-*` so they become `w-*` / `max-w-*` and cannot be mistaken for
+     a padding. The measured widths that live in the spacing namespace (450, 660,
+     860) predate this rule and are recorded there; new widths belong here.
+     Role-named, which is this file's default rule — no exception needed. */
+  --container-banner-copy: 33.875rem; /* 542 — 배너 카피 열 너비 */
+
+  /* --container-page-min (1488 = container + gutter*2) 이 여기 있었고 제거됐다. 그것은
+     PDP · SignIn 두 페이지의 폭 하한이었고, 하한 밑에서 레이아웃은 적응하는 대신 가로
+     스크롤을 냈다. 페이지를 반응형으로 바꾸면서 두 사용처가 모두 사라졌다 — 하한이 걸린
+     부모 안에서는 미디어 쿼리가 발동해도 자식 박스가 1488 그대로여서 둘은 양립하지 않는다.
+     마지막 사용처가 없어진 토큰을 정의만 남겨 두지 않는 것은 위 --spacing-gnb-inset 과
+     같은 판단이다. 폭 하한이 다시 필요해지면 그날의 근거로 새로 등재할 것. */
+
+  /* ---- insets and gaps (Figma layout/*) ----
+     `gutter` is the one that duplicates an existing step: Figma defines
+     layout/gutter as 24, the same as spacing/24. It references the step rather
+     than restating the value, so if Figma moves the gutter off 24 only this line
+     changes — and until then the two provably cannot drift apart.
+
+     The two `*-inset` values are derived in Figma itself: viewport-inset is
+     (viewport - container) / 2 and banner-inset is (viewport - banner) / 2. CSS
+     could compute them with calc(), but they are written out because Figma
+     publishes them as their own variables — a calc() here would silently ignore
+     a future value the designers set by hand. */
+  --spacing-gutter: var(--spacing-24); /* layout/gutter 24 — 그리드 컬럼 간격 */
+  --spacing-viewport-inset: 15rem; /* layout/viewport-inset 240 — 뷰포트 좌우 여백 */
+
+  /* --spacing-gnb-inset (92) stood here and is gone. It carried the GNB bar's own
+     inset back when Header/GNB put its Logo/LG in the left gutter at x 92, one
+     coordinate system out from the content container. Figma has since moved the
+     logo inside GNBContent, so both GNB variants now start at 240 — the same
+     inset as every other band — and HeaderGNB.tsx reads --spacing-viewport-inset
+     above. With the last consumer gone the token was removed rather than left
+     defined: an inset axis nothing renders is an invitation to drift.
+     Do not re-add it for a one-off 92. If the GNB bar ever gets its own inset
+     again, register it from the Figma value of that day, not from this note.
+     (The numeric --spacing-92 step this token had replaced is likewise absent;
+     ./spacing.tokens.css carries the note where it used to be.) */
+  --spacing-banner-inset: 10rem; /* layout/banner-inset 160 — 배너 좌우 여백 */
+  --spacing-banner-padding: 5rem; /* layout/banner-padding 80 — 배너 내부 패딩 */
+
+  /* Figma 에 대응 변수가 없고, 프레임에서 잰 값도 아니다 — 카피 스택의 높이 합에서
+     역산한 하한이다. HeroBanner 는 BannerImage 의 aspect-8/3 이 높이를 정하고 카피는
+     그 위에 absolute 로 얹히므로, 폭이 줄면 배너만 낮아지고 카피는 낮아지지 않는다.
+     그래서 어느 폭 아래로는 카피가 배너 밖으로 흘러 다음 섹션과 겹친다.
+     lg 미만 기준 카피 스택: pt-32 + eyebrow 24 + gap-8 + (headline 2줄 72 + gap-20 +
+     subcopy 20) + gap-24 + Button sm h-44 + disclaimer 16 + pb-20 = 280. 폭이 더 줄면
+     subcopy 가 2줄이 되어 300, headline 까지 3줄이면 336 이 된다. 320 은 그 중간을
+     택한 값으로 폭 400 까지 덮는다 — 그 아래에서는 다시 넘칠 수 있다.
+     즉 이 값은 측정치가 아니라 계산치이며, 히어로 문구가 길어지면 다시 계산해야 한다.
+     문구 길이와 무관하게 정확한 대안은 카피를 흐름에 두고 이미지를 절대배치로 까는
+     것이지만, 고정값 쪽을 요청자가 선택했다. */
+  --spacing-banner-min: 20rem; /* 320 — 배너 최소 높이 (Figma 대응 없음 · 계산치) */
+}
